@@ -1,0 +1,145 @@
+/* ═══════════════════════════════════════════════════════════════
+   HelpX design tokens
+   Ivory paper, deep ink, forest green, marigold gold, coral SOS,
+   violet AI accent. Fraunces for display, Plus Jakarta Sans for UI.
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+  /* Core palette */
+  --ivory: #f6f1e8;
+  --ivory-deep: #efe8da;
+  --ivory-soft: #fbf8f1;
+  --paper: #fffdf8;
+  --paper-2: #fcf9f3;
+  --ink: #13241d;
+  --ink-2: #22342c;
+  --ink-3: #3a4b43;
+  --muted: #5d6a63;
+  --muted-2: #7f8a83;
+  --muted-3: #9aa39d;
+
+  /* Forest (primary) */
+  --forest-950: #071a14;
+  --forest-900: #0b2a20;
+  --forest-800: #0f3b2e;
+  --forest-700: #124f3e;
+  --forest-600: #14634e;
+  --forest-500: #1c7c62;
+  --forest-400: #3f9b82;
+  --forest-200: #b9dccf;
+  --forest-100: #dcefe7;
+  --forest-50: #edf6f2;
+
+  /* Marigold gold (rewards / volunteer accent) */
+  --gold-700: #9a6212;
+  --gold-600: #c8841e;
+  --gold-500: #f2a93b;
+  --gold-400: #f6bc5f;
+  --gold-300: #f9ce86;
+  --gold-100: #fcefd8;
+  --gold-50: #fef7ea;
+
+  /* Coral SOS */
+  --coral-700: #9d2f1c;
+  --coral-600: #c63d26;
+  --coral-500: #e24b32;
+  --coral-400: #ec6f58;
+  --coral-300: #f39a89;
+  --coral-100: #fbe1db;
+  --coral-50: #fdf1ee;
+
+  /* Violet AI */
+  --violet-700: #473796;
+  --violet-600: #5a47c0;
+  --violet-500: #6d5bd0;
+  --violet-400: #8d7ee0;
+  --violet-100: #ebe7fb;
+  --violet-50: #f4f1fd;
+
+  /* Supporting tones */
+  --sky-700: #1d5c74;
+  --sky-600: #277690;
+  --sky-500: #3292b0;
+  --sky-400: #5eb0c9;
+  --sky-100: #dceff5;
+  --sky-50: #eef7fa;
+
+  --amber-700: #8a5310;
+  --amber-600: #a86410;
+  --amber-500: #d98a1f;
+  --amber-100: #fbeacd;
+  --amber-50: #fef6e4;
+
+  --teal-600: #1a7a78;
+  --teal-100: #d8f0ee;
+  --teal-50: #edf8f7;
+
+  --orange-600: #b8561f;
+  --orange-100: #fde4d3;
+  --orange-50: #fef2e9;
+
+  --lime-600: #5c7a1f;
+  --lime-100: #e9f2d2;
+  --lime-50: #f4f8ea;
+
+  --slate-600: #55646e;
+  --slate-500: #6b7a85;
+  --slate-100: #e9eef1;
+  --slate-50: #f2f5f7;
+
+  --cream: #f3ecd9;
+
+  /* Semantic */
+  --danger: var(--coral-500);
+  --danger-ink: var(--coral-700);
+  --danger-bg: var(--coral-50);
+  --success: var(--forest-600);
+  --success-bg: var(--forest-50);
+  --warning: var(--amber-600);
+  --warning-bg: var(--amber-50);
+  --info: var(--sky-600);
+  --info-bg: var(--sky-50);
+
+  /* Lines & surfaces */
+  --line: rgba(19, 36, 29, 0.1);
+  --line-soft: rgba(19, 36, 29, 0.06);
+  --line-strong: rgba(19, 36, 29, 0.18);
+  --line-light: rgba(255, 253, 248, 0.14);
+  --glass: rgba(251, 248, 241, 0.82);
+  --field-bg: #fffefb;
+
+  /* Radii */
+  --r-xs: 8px;
+  --r-sm: 11px;
+  --r-md: 14px;
+  --r-lg: 18px;
+  --r-xl: 22px;
+  --r-2xl: 28px;
+  --r-pill: 999px;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(19, 36, 29, 0.05);
+  --shadow-sm: 0 2px 10px -2px rgba(19, 36, 29, 0.06), 0 1px 2px rgba(19, 36, 29, 0.04);
+  --shadow-md: 0 12px 30px -12px rgba(19, 36, 29, 0.16), 0 2px 6px rgba(19, 36, 29, 0.04);
+  --shadow-lg: 0 28px 60px -22px rgba(19, 36, 29, 0.28), 0 6px 16px -6px rgba(19, 36, 29, 0.08);
+  --shadow-pop: 0 34px 90px -24px rgba(7, 26, 20, 0.4), 0 10px 24px -10px rgba(7, 26, 20, 0.16);
+  --shadow-gold: 0 14px 30px -14px rgba(200, 132, 30, 0.45);
+  --shadow-coral: 0 14px 28px -14px rgba(198, 61, 38, 0.5);
+
+  /* Typography */
+  --font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Fraunces Variable', 'Fraunces', Georgia, 'Times New Roman', serif;
+
+  /* Layout */
+  --side-w: 264px;
+  --admin-side-w: 264px;
+  --page-max: 1220px;
+  --header-h: 64px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 0.8, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+  --t-fast: 140ms;
+  --t-med: 220ms;
+  --t-slow: 360ms;
+}

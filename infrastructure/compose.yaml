@@ -1,0 +1,265 @@
+# HelpX backend local/staging stack.
+#
+# Verified in this workspace by running:
+#   docker compose --profile scanner up --build -d
+# MySQL 8.4.13, MinIO (SSE-S3 via built-in single-key KMS), ClamAV, the API and
+# the worker came up healthy, migrations applied
+# (`0001_initial_schema (head)`), and `scripts/live_smoke.py` passed 28/28 live
+# checks against this stack.
+# It is still a local/dev stack: use real secrets, a managed KMS/KES and TLS in
+# production, and see README "Verified vs unverified" for what still needs real
+# provider credentials or hardware (real Expo device delivery; and real LLM
+# credentials for a hosted provider, or the optional `llm` profile for a local
+# Ollama model). There is no SMS gateway. Live LLM classification was verified
+# with the `llm` profile (scripts/live_llm_check.py); see README.
+#
+# Copy infrastructure/env.example to infrastructure/.env (or export the
+# variables) to override defaults.
+#
+# Services:
+#   db            MySQL 8.4 LTS (plain latitude/longitude columns + B-tree indexes)
+#   minio         S3-compatible private document storage + bucket bootstrap
+#   clamav        optional malware scanner (profile: scanner)
+#   ollama        optional local LLM for live classification (profile: llm)
+#   api           FastAPI (runs `alembic upgrade head` on start, per backend/Dockerfile)
+#   worker        outbox dispatcher + maintenance sweeps (`python -m app.workers.run_worker`)
+#
+# There is no Redis service: rate limiting is in-process and outbox delivery is
+# polled from MySQL by the worker. Run one API replica, or enforce global rate
+# limits at your proxy, if you scale out.
+
+name: helpx
+
+x-backend-env: &backend-env
+  ENVIRONMENT: "${ENVIRONMENT:-development}"
+  DEBUG: "${DEBUG:-false}"
+  LOG_LEVEL: "${LOG_LEVEL:-INFO}"
+  LOG_JSON: "${LOG_JSON:-true}"
+  API_V1_PREFIX: "/api/v1"
+  PUBLIC_BASE_URL: "${PUBLIC_BASE_URL:-http://localhost:8000}"
+  CORS_ORIGINS: "${CORS_ORIGINS:-http://localhost:5173,http://localhost:3000}"
+  ALLOWED_HOSTS: "${ALLOWED_HOSTS:-*}"
+  # Database (MySQL 8.4 via PyMySQL)
+  DATABASE_URL: "${DATABASE_URL:-mysql+pymysql://helpx:helpx@db:3306/helpx?charset=utf8mb4}"
+  DATABASE_POOL_SIZE: "${DATABASE_POOL_SIZE:-10}"
+  DATABASE_MAX_OVERFLOW: "${DATABASE_MAX_OVERFLOW:-20}"
+  DATABASE_POOL_RECYCLE_SECONDS: "${DATABASE_POOL_RECYCLE_SECONDS:-1800}"
+  # Auth (built-in email/password JWTs + rotating refresh tokens)
+  # "local" enables /auth/dev/token for development/tests only; production requires "password".
+  AUTH_PROVIDER: "${AUTH_PROVIDER:-password}"
+  JWT_SECRET: "${JWT_SECRET:-dev-jwt-secret-change-me-at-least-32-chars}"
+  ACCESS_TOKEN_TTL_SECONDS: "${ACCESS_TOKEN_TTL_SECONDS:-900}"
+  REFRESH_TOKEN_TTL_DAYS: "${REFRESH_TOKEN_TTL_DAYS:-30}"
+  BCRYPT_ROUNDS: "${BCRYPT_ROUNDS:-12}"
+  LOCAL_JWT_SECRET: "${LOCAL_JWT_SECRET:-local-dev-secret-change-me-at-least-32-chars}"
+  LOCAL_JWT_TTL_SECONDS: "${LOCAL_JWT_TTL_SECONDS:-3600}"
+  # Private document storage (S3-compatible; defaults to the bundled MinIO)
+  STORAGE_BACKEND: "${STORAGE_BACKEND:-s3}"
+  S3_ENDPOINT_URL: "${S3_ENDPOINT_URL:-http://minio:9000}"
+  S3_REGION: "${S3_REGION:-ap-south-1}"
+  S3_BUCKET: "${S3_BUCKET:-helpx-private-documents}"
+  S3_ACCESS_KEY_ID: "${S3_ACCESS_KEY_ID:-helpxminio}"
+  S3_SECRET_ACCESS_KEY: "${S3_SECRET_ACCESS_KEY:-helpxminio123}"
+  S3_USE_SSL: "${S3_USE_SSL:-false}"
+  # AES256 enables SSE-S3 on presigned uploads. The bundled MinIO supports this
+  # via the single-key KMS set in the minio service; use a managed KMS/KES key
+  # in production. Set empty only for an S3-compatible provider without SSE-S3.
+  S3_SERVER_SIDE_ENCRYPTION: "${S3_SERVER_SIDE_ENCRYPTION:-AES256}"
+  UPLOAD_URL_TTL_SECONDS: "${UPLOAD_URL_TTL_SECONDS:-900}"
+  DOWNLOAD_URL_TTL_SECONDS: "${DOWNLOAD_URL_TTL_SECONDS:-300}"
+  # Malware scanning ("none" for local dev; "clamav" requires CLAMAV_HOST reachable)
+  MALWARE_SCANNER: "${MALWARE_SCANNER:-none}"
+  CLAMAV_HOST: "${CLAMAV_HOST:-clamav}"
+  CLAMAV_PORT: "${CLAMAV_PORT:-3310}"
+  # AI classification ("disabled" uses the deterministic rules fallback)
+  AI_PROVIDER: "${AI_PROVIDER:-disabled}"
+  AI_BASE_URL: "${AI_BASE_URL:-https://api.openai.com/v1}"
+  AI_API_KEY: "${AI_API_KEY:-}"
+  AI_MODEL: "${AI_MODEL:-gpt-4o-mini}"
+  AI_TIMEOUT_SECONDS: "${AI_TIMEOUT_SECONDS:-12}"
+  AI_MAX_RETRIES: "${AI_MAX_RETRIES:-1}"
+  # Push notifications (Expo Push only: "log" logs instead of sending; "expo" sends)
+  PUSH_PROVIDER: "${PUSH_PROVIDER:-log}"
+  EXPO_ACCESS_TOKEN: "${EXPO_ACCESS_TOKEN:-}"
+  EXPO_PUSH_URL: "${EXPO_PUSH_URL:-https://exp.host/--/api/v2/push/send}"
+  # No SMS gateway is integrated: trusted-contact SOS hand-offs are completed as
+  # an explicit skip by the worker (never claimed as delivered).
+  # Rate limiting (in-memory per API process) / matching defaults
+  RATE_LIMIT_ENABLED: "${RATE_LIMIT_ENABLED:-true}"
+  DEFAULT_MATCHING_RADIUS_KM: "${DEFAULT_MATCHING_RADIUS_KM:-10}"
+  MAX_MATCHING_RADIUS_KM: "${MAX_MATCHING_RADIUS_KM:-50}"
+  SOS_RADIUS_KM: "${SOS_RADIUS_KM:-5}"
+  DEFAULT_SERVICE_RADIUS_KM: "${DEFAULT_SERVICE_RADIUS_KM:-5}"
+  MAX_SERVICE_RADIUS_KM: "${MAX_SERVICE_RADIUS_KM:-25}"
+  PRIVACY_LOCATION_DECIMALS: "${PRIVACY_LOCATION_DECIMALS:-3}"
+  ACCOUNT_DELETION_GRACE_DAYS: "${ACCOUNT_DELETION_GRACE_DAYS:-14}"
+
+x-backend-build: &backend-build
+  context: ../backend
+  dockerfile: Dockerfile
+
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:-helpx-root}"
+      MYSQL_DATABASE: "${MYSQL_DATABASE:-helpx}"
+      MYSQL_USER: "${MYSQL_USER:-helpx}"
+      MYSQL_PASSWORD: "${MYSQL_PASSWORD:-helpx}"
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  minio:
+    # MinIO stopped publishing Docker Hub images in 2025; Bitnami's legacy
+    # image runs the same MinIO server with the S3-compatible API.
+    image: bitnamilegacy/minio:latest
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: "${MINIO_ROOT_USER:-helpxminio}"
+      MINIO_ROOT_PASSWORD: "${MINIO_ROOT_PASSWORD:-helpxminio123}"
+      MINIO_DEFAULT_BUCKETS: "${S3_BUCKET:-helpx-private-documents}"
+      # Built-in single-key KMS enables SSE-S3 (AES256) on the bundled MinIO.
+      # Local development only — use a managed KMS / KES with real key material
+      # in production and never reuse this dev key.
+      MINIO_KMS_SECRET_KEY: "${MINIO_KMS_SECRET_KEY:-helpx-local-kms-key:pGABsBebLv+63qZ9w7qifMS32vpEyvqLXkJ09ytG6io=}"
+    ports:
+      - "${MINIO_API_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - minio_data:/bitnami/minio/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:9000/minio/health/live || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  createbuckets:
+    image: bitnamilegacy/minio-client:latest
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      MINIO_ROOT_USER: "${MINIO_ROOT_USER:-helpxminio}"
+      MINIO_ROOT_PASSWORD: "${MINIO_ROOT_PASSWORD:-helpxminio123}"
+      S3_BUCKET: "${S3_BUCKET:-helpx-private-documents}"
+    entrypoint:
+      - /bin/sh
+      - -c
+      - >-
+        set -e;
+        until mc alias set local http://minio:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD"; do sleep 2; done;
+        mc mb --ignore-existing "local/$$S3_BUCKET";
+        mc ls "local/$$S3_BUCKET"
+    restart: "no"
+
+  clamav:
+    image: clamav/clamav:stable
+    profiles: ["scanner"]
+    restart: unless-stopped
+    # Host-side clamd endpoint (for a locally run API/worker or manual scans).
+    ports:
+      - "${CLAMAV_HOST_PORT:-3310}:3310"
+    volumes:
+      - clamav_db:/var/lib/clamav
+    # Signature loading can take a while on first start.
+    healthcheck:
+      test: ["CMD-SHELL", "clamdcheck.sh || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 40
+      start_period: 60s
+
+  # Optional local LLM for live AI classification (OpenAI-compatible /v1 API).
+  # Start with: docker compose --profile llm up -d
+  # Then point the API at it: AI_PROVIDER=openai_compatible,
+  # AI_BASE_URL=http://ollama:11434/v1, AI_API_KEY=ollama, AI_MODEL=qwen2.5:1.5b
+  # (or set the same variables to any hosted OpenAI-compatible provider).
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["llm"]
+    restart: unless-stopped
+    environment:
+      OLLAMA_HOST: "0.0.0.0:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    ports:
+      - "${OLLAMA_PORT:-11434}:11434"
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  ollama-pull:
+    image: ollama/ollama:latest
+    profiles: ["llm"]
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: "http://ollama:11434"
+      OLLAMA_MODEL: "${OLLAMA_MODEL:-qwen2.5:1.5b}"
+    entrypoint:
+      - /bin/sh
+      - -c
+      - >-
+        set -e;
+        echo "Pulling Ollama model $$OLLAMA_MODEL...";
+        ollama pull "$$OLLAMA_MODEL";
+        echo "Ollama model ready: $$OLLAMA_MODEL"
+    restart: "no"
+
+  api:
+    build: *backend-build
+    restart: unless-stopped
+    environment:
+      <<: *backend-env
+    ports:
+      - "${API_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      createbuckets:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8000/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  worker:
+    build: *backend-build
+    restart: unless-stopped
+    command: ["python", "-m", "app.workers.run_worker"]
+    environment:
+      <<: *backend-env
+    # The image's HEALTHCHECK curls the API port, which the worker does not serve.
+    healthcheck:
+      disable: true
+    # Wait for the API container so `alembic upgrade head` has completed first.
+    depends_on:
+      db:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+
+volumes:
+  mysql_data:
+  minio_data:
+  clamav_db:
+  ollama_data:

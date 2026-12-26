@@ -1,0 +1,687 @@
+/* ═══════════════════════════════════════════════════════════════
+   Responsive fixes — page grids, tables, modals, small screens
+   (shell + auth + shared breakpoints live in their own files)
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── ≤ 1280px: admin side-by-side layouts get tight ────────── */
+
+@media (max-width: 1280px) {
+  .admin-cols,
+  .settings-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-stats-grid--5 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .admin-col-side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .admin-col-side > .admin-card:only-child,
+  .admin-col-side > .admin-clear:only-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ── ≤ 1024px: tablet landscape ────────────────────────────── */
+
+@media (max-width: 1024px) {
+  .admin-card {
+    padding: 19px 18px 18px;
+    border-radius: 22px;
+  }
+
+  .admin-card--dark {
+    padding: 20px 19px 19px;
+  }
+
+  .verify-card__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cert-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-toolbar__search,
+  .points-search {
+    max-width: none;
+  }
+}
+
+/* ── ≤ 980px: stack the main two-column page layouts ───────── */
+
+@media (max-width: 980px) {
+  .cit-hero,
+  .cit-grid,
+  .vol-hero,
+  .vol-feed-grid,
+  .vol-feed-main,
+  .vol-feed-side,
+  .newreq-grid,
+  .airev-grid,
+  .task-grid,
+  .request-detail-grid,
+  .completion-grid,
+  .sos-grid,
+  .sos-live-grid,
+  .profile-grid,
+  .points-hero,
+  .points-grid,
+  .citizen-unlock__grid,
+  .sos-admin-card__grid,
+  .sos-admin-card__bottom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cit-hero__art,
+  .vol-hero__art {
+    display: none;
+  }
+
+  .sos-admin-card__timer {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 11px;
+  }
+
+  .sos-admin-card__timer b {
+    margin-top: 0;
+    font-size: 21px;
+  }
+
+  .sos-admin-card__timer small {
+    margin-top: 0;
+  }
+
+  .admin-toolbar {
+    align-items: stretch;
+  }
+
+  .admin-col-side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ── ≤ 760px: phones landscape / small tablets ─────────────── */
+
+@media (max-width: 760px) {
+  .vol-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-stats-grid,
+  .admin-stats-grid--5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .podium-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .offers-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-col-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-toolbar__search,
+  .points-search,
+  .request-toolbar__search,
+  .request-toolbar .input-wrap {
+    flex: 1 1 100%;
+    max-width: none;
+    min-width: 0;
+  }
+
+  .request-toolbar .select,
+  .request-toolbar .input {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+
+  .req-detail__proof-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ── ≤ 640px: phones ───────────────────────────────────────── */
+
+@media (max-width: 640px) {
+  /* Typography + card padding */
+  .admin-title {
+    font-size: 29px;
+  }
+
+  .admin-lede {
+    font-size: 12.8px;
+  }
+
+  .admin-card {
+    padding: 16px 14px 15px;
+    border-radius: 20px;
+  }
+
+  .admin-card--dark {
+    padding: 18px 16px 17px;
+  }
+
+  .admin-card__title {
+    font-size: 20px;
+  }
+
+  .admin-card--dark .admin-card__title {
+    font-size: 22px;
+  }
+
+  .admin-card__head {
+    margin-bottom: 12px;
+  }
+
+  .admin-head__actions {
+    width: 100%;
+  }
+
+  .admin-head__actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .admin-stat {
+    padding: 12px 11px 11px;
+    gap: 9px;
+    border-radius: 17px;
+  }
+
+  .admin-stat__icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+  }
+
+  .admin-stat__value {
+    font-size: 26px;
+  }
+
+  .admin-stat__label {
+    font-size: 9.4px;
+  }
+
+  .admin-stat__hint {
+    font-size: 10.4px;
+  }
+
+  .admin-sos-strip {
+    padding: 13px 13px;
+    border-radius: 18px;
+  }
+
+  .admin-sos-strip__copy b {
+    font-size: 16.5px;
+  }
+
+  .admin-sos-strip__cta {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .attention-item {
+    padding: 10px 10px;
+  }
+
+  .attention-item__cta {
+    margin-left: 49px;
+  }
+
+  .mix-row {
+    grid-template-columns: 92px minmax(0, 1fr) 46px;
+    gap: 8px;
+  }
+
+  .mix-row__label {
+    font-size: 11.2px;
+  }
+
+  .mix-row__value {
+    font-size: 11.4px;
+  }
+
+  /* Wizard, offers, review, SOS, profile, task grids */
+  .category-grid,
+  .when-grid,
+  .consent-grid,
+  .ai-insight-grid,
+  .airev-two,
+  .priority-picker,
+  .confirm-share__grid,
+  .verify-card__grid,
+  .emergency-screen__steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rd-facts,
+  .sos-respond-card__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vol-card__contact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cert-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .review-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .req-detail__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .req-detail__desc {
+    font-size: 16px;
+    padding: 11px 12px;
+  }
+
+  /* Toolbars */
+  .feed-toolbar__search {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .feed-toolbar__select {
+    flex: 1 1 140px;
+    min-width: 0;
+    width: auto;
+  }
+
+  .feed-toolbar .btn {
+    flex: 1 1 auto;
+  }
+
+  .admin-toolbar__row .btn {
+    flex: 1 1 auto;
+  }
+
+  .filter-panel {
+    padding: 13px 12px;
+    border-radius: 17px;
+  }
+
+  /* SOS overlays / cards */
+  .sos-protocol {
+    padding: 14px;
+    border-radius: 19px;
+  }
+
+  .sos-admin-card {
+    padding: 16px 13px 15px;
+    border-radius: 21px;
+    gap: 12px;
+  }
+
+  .sos-admin-card__identity {
+    min-width: 0;
+    gap: 10px;
+  }
+
+  .sos-admin-card__timer {
+    align-self: flex-start;
+  }
+
+  .sos-admin-card__desc {
+    font-size: 15px;
+    padding: 10px 11px;
+  }
+
+  .sos-admin-card__map {
+    height: 140px;
+  }
+
+  .sos-admin-card__cta {
+    gap: 8px;
+  }
+
+  .sos-admin-auth {
+    padding: 11px 11px;
+  }
+
+  .sos-admin-auth .btn {
+    width: 100%;
+  }
+
+  .sos-history__title b {
+    font-size: 15.5px;
+  }
+
+  /* Case + verification cards */
+  .case-card__title h2,
+  .verify-card__name-row h2 {
+    font-size: 19px;
+  }
+
+  .case-card__quote,
+  .verify-card__note {
+    font-size: 15px;
+    padding: 10px 11px;
+  }
+
+  .case-card__actions .btn,
+  .verify-card__actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .case-card__actions,
+  .verify-card__actions {
+    justify-content: stretch;
+  }
+
+  /* Podium + certificate shows */
+  .podium-card {
+    padding: 15px 14px 13px;
+    border-radius: 19px;
+  }
+
+  .cert-preview .cert-art,
+  .cert-preview {
+    max-width: 100%;
+  }
+
+  .mini-ledger li {
+    font-size: 11.2px;
+  }
+
+  /* Settings */
+  .settings-main .admin-card {
+    gap: 13px;
+  }
+
+  .settings-savebar {
+    position: static;
+    padding: 12px;
+    border-radius: 16px;
+  }
+
+  .settings-savebar__actions {
+    width: 100%;
+  }
+
+  .settings-savebar__actions .btn {
+    flex: 1 1 auto;
+  }
+
+  /* Tables keep scrolling; drop sticky header on touch */
+  .admin-table thead th {
+    position: static;
+  }
+
+  .admin-table {
+    min-width: 620px;
+  }
+
+  .admin-table--requests {
+    min-width: 900px;
+  }
+
+  .admin-table--users {
+    min-width: 920px;
+  }
+
+  .admin-table--certs {
+    min-width: 780px;
+  }
+
+  .row-actions .btn {
+    padding: 7px 10px;
+    font-size: 11.4px;
+  }
+
+  /* Notifications + shared lists */
+  .notif-prefs__copy {
+    min-width: 0;
+  }
+
+  /* SOS 112 card: stack copy above the call button (a 280px button + gap
+     otherwise leaves only a few pixels for the copy inside the flex row) */
+  .call112 {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    padding: 20px 18px 18px;
+    border-radius: 22px;
+  }
+
+  .call112__copy {
+    flex: none;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .call112__action {
+    flex: none;
+    width: 100%;
+    min-width: 0;
+    align-items: stretch;
+  }
+
+  .call112__action .btn--coral {
+    justify-content: center;
+  }
+
+  .call112__fine {
+    align-self: center;
+  }
+
+  .sos-confirm-close {
+    align-items: flex-start;
+  }
+
+  /* Modals — bottom-sheet feel on phones */
+  .modal-backdrop {
+    padding: 10px;
+    align-items: flex-end;
+  }
+
+  .modal {
+    max-height: calc(100vh - 20px);
+    max-height: calc(100dvh - 20px);
+    border-radius: 22px;
+  }
+
+  .modal__head {
+    padding: 18px 18px 11px;
+    gap: 12px;
+  }
+
+  .modal__title {
+    font-size: 22px;
+  }
+
+  .modal__subtitle {
+    font-size: 12.6px;
+  }
+
+  .modal__body {
+    padding: 4px 18px 18px;
+  }
+
+  .modal__foot {
+    padding: 12px 18px;
+    gap: 8px;
+  }
+
+  .modal__foot > .btn {
+    flex: 1 1 auto;
+  }
+
+  .modal-foot-note {
+    flex-basis: 100%;
+    margin-right: 0;
+    margin-bottom: 2px;
+    font-size: 11.6px;
+  }
+
+  .alert-modal .modal__head {
+    padding-bottom: 6px;
+  }
+
+  .sos-pop__hero {
+    padding: 12px;
+    gap: 11px;
+  }
+
+  .sos-pop__kind {
+    font-size: 20px;
+  }
+
+  /* Toasts sit above the mobile bottom nav */
+  .toast-host {
+    z-index: 1200;
+  }
+}
+
+/* ── ≤ 520px: compact phones ───────────────────────────────── */
+
+@media (max-width: 520px) {
+  /* Horizontal progress timelines become a vertical rail on phones so
+     multi-word step labels never collide across equal-width columns */
+  .timeline--horizontal {
+    flex-direction: column;
+  }
+
+  .timeline--horizontal .timeline__step {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    column-gap: 12px;
+    row-gap: 0;
+    flex: none;
+    padding-bottom: 16px;
+  }
+
+  .timeline--horizontal .timeline__step.is-last {
+    padding-bottom: 0;
+  }
+
+  .timeline--horizontal .timeline__rail {
+    flex-direction: column;
+    gap: 4px;
+    width: auto;
+    height: 100%;
+  }
+
+  .timeline--horizontal .timeline__line {
+    flex: 1;
+    width: 2px;
+    height: auto;
+    min-height: 16px;
+    margin: 0;
+    border-radius: 2px;
+  }
+
+  .timeline--horizontal .timeline__copy {
+    gap: 2px;
+    padding-top: 2px;
+    padding-right: 0;
+    min-width: 0;
+  }
+
+  .timeline--horizontal .timeline__label {
+    font-size: 13.2px;
+    color: var(--ink-2);
+  }
+
+  .timeline--horizontal .timeline__step.is-upcoming .timeline__label {
+    color: var(--muted-2);
+  }
+
+  .cert-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .skill-pick-grid,
+  .citizen-unlock__contact,
+  .vol-done-card__points {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sos-cat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-stats-grid,
+  .admin-stats-grid--5 {
+    gap: 9px;
+  }
+
+  .req-detail__proof-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .otp-row {
+    gap: 6px;
+  }
+
+  .modal-backdrop {
+    padding: 8px;
+  }
+
+  .modal {
+    max-height: calc(100vh - 16px);
+    max-height: calc(100dvh - 16px);
+  }
+
+  .modal__head {
+    padding: 16px 15px 10px;
+  }
+
+  .modal__body {
+    padding: 4px 15px 16px;
+  }
+
+  .modal__foot {
+    padding: 11px 15px;
+  }
+
+  .call112__action {
+    width: 100%;
+  }
+
+  .feedback-done .notice {
+    max-width: none;
+  }
+}
+
+/* ── ≤ 380px: very small phones ────────────────────────────── */
+
+@media (max-width: 380px) {
+  .admin-stats-grid,
+  .admin-stats-grid--5,
+  .vol-stats,
+  .sos-cat-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-title {
+    font-size: 26px;
+  }
+}
+
+/* ── Wider screens: keep long admin pages readable ─────────── */
+
+@media (min-width: 1600px) {
+  .admin-page {
+    padding-left: 44px;
+    padding-right: 44px;
+  }
+}
