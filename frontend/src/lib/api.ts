@@ -387,7 +387,9 @@ export function startHeartbeat(opts: {
     if (stopped) return;
     const token = opts.getToken();
     if (!token) return;
-    const wsBase = API_BASE.replace(/^http/i, 'ws');
+    const wsBase = API_BASE.startsWith('/')
+      ? `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.host}${API_BASE}`
+      : API_BASE.replace(/^http/i, 'ws');
     let ws: WebSocket;
     try {
       ws = new WebSocket(`${wsBase}/ws?token=${encodeURIComponent(token)}`);
