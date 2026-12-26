@@ -28,6 +28,8 @@ if os.environ.get("STORAGE_BACKEND", "local") == "local":
     storage_dir = os.environ.get("LOCAL_STORAGE_DIR", "/tmp/helpx-storage")
     Path(storage_dir).mkdir(parents=True, exist_ok=True)
 
+from urllib.parse import parse_qsl, urlencode  # noqa: E402
+
 from sqlalchemy import select  # noqa: E402
 
 import app.models  # noqa: E402, F401 - register all SQLAlchemy models
@@ -35,7 +37,7 @@ from app.core.security import hash_password  # noqa: E402
 from app.core.time import utcnow  # noqa: E402
 from app.db.base import Base  # noqa: E402
 from app.db.session import get_engine, get_session_factory  # noqa: E402
-from app.main import app  # noqa: E402
+from app.main import app as _fastapi_app  # noqa: E402
 from app.models.account import Account, CitizenProfile  # noqa: E402
 from app.models.enums import AccountRole, AccountStatus, VerificationStatus, VolunteerType  # noqa: E402
 from app.models.verification import IdentityVerification  # noqa: E402
@@ -158,3 +160,32 @@ def _bootstrap_ephemeral_sqlite() -> None:
 
 if _USING_TMP_SQLITE:
     _bootstrap_ephemeral_sqlite()
+
+
+class _VercelRewritePathMiddleware:
+    """Restore original request path when Vercel rewrites /api/* or /health to /api/index?__path=..."""
+
+    def __init__(self, inner_app):
+        self.inner_app = inner_app
+
+    async def __call__(self, scope, receive, send):
+        if scope.get("type") in ("http", "websocket"):
+            raw_qs = scope.get("query_string", b"").decode("latin-1")
+            if "__path=" in raw_qs:
+                pairs = parse_qsl(raw_qs, keep_blank_values=True)
+                restored_path = None
+                remaining = []
+                for key, value in pairs:
+                    if key == "__path" and restored_path is None:
+                        restored_path = value
+                    else:
+                        remaining.append((key, value))
+                if restored_path:
+                    scope = dict(scope)
+                    scope["path"] = restored_path
+                    scope["raw_path"] = restored_path.encode("utf-8")
+                    scope["query_string"] = urlencode(remaining).encode("latin-1")
+        return await self.inner_app(scope, receive, send)
+
+
+app = _VercelRewritePathMiddleware(_fastapi_app)
